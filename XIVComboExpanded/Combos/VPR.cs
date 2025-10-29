@@ -29,6 +29,7 @@ namespace XIVComboExpandedestPlugin.Combos
             SwiftskinsBite = 34617,
             JaggedMaw = 34618,
             BloodiedMaw = 34619,
+            Vicewinder = 34620,
             HuntersCoil = 34621,
             SwiftskinsCoil = 34622,
             HuntersDen = 34624,
@@ -464,6 +465,32 @@ namespace XIVComboExpandedestPlugin.Combos
                     return OriginalHook(VPR.ReavingMaw);
 
                 return OriginalHook(VPR.SteelMaw);
+            }
+
+            return actionID;
+        }
+    }
+
+    internal class ViperViceCombo : CustomCombo
+    {
+        protected override CustomComboPreset Preset => CustomComboPreset.ViperViceCombo;
+
+        protected override uint Invoke(uint actionID, uint lastComboActionID, float comboTime, byte level)
+        {
+            if (IsEnabled(CustomComboPreset.ViperViceComboOgcdFeature) && GCDClipCheck())
+            {
+                if (HasEffect(VPR.Buffs.HuntersVenom))
+                    return OriginalHook(VPR.Twinfang);
+                else if (HasEffect(VPR.Buffs.SwiftskinsVenom))
+                    return OriginalHook(VPR.Twinblood);
+            }
+
+            if (CanUseAction(VPR.HuntersCoil) || CanUseAction(VPR.SwiftskinsCoil))
+            {
+                if (TimeLeftForBuffOrDebuff(VPR.Buffs.Swiftscaled) <= TimeLeftForBuffOrDebuff(VPR.Buffs.HuntersInstinct))
+                    return VPR.SwiftskinsCoil;
+
+                return VPR.HuntersCoil;
             }
 
             return actionID;

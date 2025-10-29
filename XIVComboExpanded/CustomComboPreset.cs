@@ -1631,8 +1631,13 @@ namespace XIVComboExpandedestPlugin
         ViperReawakenedFangsFeature = 4113,
 
         [OrderedEnum]
-        [CustomComboInfo("Viper Easy Combo", "Steel Fangs/Maw will walk through the main gcd optimally.", VPR.JobID, VPR.SteelFangs, VPR.SteelMaw)]
-        ViperEasyCombo = 4117,
+        [CustomComboInfo("Smart Vicewinder", "Vicewinder will become Hunter's/Swiftskin Coil when available", VPR.JobID, VPR.Vicewinder)]
+        ViperViceCombo = 4117,
+
+        [OrderedEnum]
+        [ParentCombo(ViperViceCombo)]
+        [CustomComboInfo("OGCD Helper", "Changes Vice actions of ogcd when on cooldown", VPR.JobID, VPR.Vicewinder)]
+        ViperViceComboOgcdFeature = 4119,
 
         #endregion
         // ====================================================================================

@@ -1,3 +1,7 @@
+# My Own Personal Branch
+
+My coding style clashes with the original maintainer of this project so rather than try and convince them to see things my way, I've made my own. I probably won't make any PRs, this is just for me.
+
 # Dawntrail Is Here, Too
 
 # XIVComboPlugin Expandedest
