@@ -702,8 +702,7 @@ namespace XIVComboExpandedestPlugin
 
         [OrderedEnum]
         [ParentCombo(MonkAoECombo)]
-        [CustomComboInfo("Experimental No-Blitz Option", "Enabling this option makes it so that Total Eclipse is the basis for your main AoE combo, and Masterful Blitz is untouched.\n" +
-            "To get Total Eclipse onto your Monk hotbar, use a shared hotbar, a macro, or a plugin like ReAction.", MNK.JobID)]
+        [CustomComboInfo("Experimental No-Blitz Option", "Enabling this option makes it so that Total Eclipse is the basis for your main AoE combo, and Masterful Blitz is untouched.\nTo get Total Eclipse onto your Monk hotbar, use a shared hotbar, a macro, or a plugin like ReAction.", MNK.JobID)]
         MonkAoEComboBlitzOption = 2027,
 
         [OrderedEnum]
@@ -1539,8 +1538,7 @@ namespace XIVComboExpandedestPlugin
         SummonerOutburstOfBrillianceFeature = 2718,
 
         [OrderedEnum]
-        [CustomComboInfo("Carby Feature", "Every action that cannot be used without summoning carbuncle becomes Summon Carbuncle while a pet is not summoned.", SMN.JobID, SMN.RadiantAegis, SMN.Aethercharge, SMN.DreadwyrmTrance, SMN.SummonBahamut, SMN.SummonEmerald,
-            SMN.SummonGaruda, SMN.SummonGaruda2, SMN.SummonRuby, SMN.SummonIfrit, SMN.SummonIfrit2, SMN.SummonTopaz, SMN.SummonTitan, SMN.SummonTitan2, SMN.Gemshine, SMN.PreciousBrilliance, SMN.AstralFlow)]
+        [CustomComboInfo("Carby Feature", "Every action that cannot be used without summoning carbuncle becomes Summon Carbuncle while a pet is not summoned.", SMN.JobID, SMN.RadiantAegis, SMN.Aethercharge, SMN.DreadwyrmTrance, SMN.SummonBahamut, SMN.SummonEmerald, SMN.SummonGaruda, SMN.SummonGaruda2, SMN.SummonRuby, SMN.SummonIfrit, SMN.SummonIfrit2, SMN.SummonTopaz, SMN.SummonTitan, SMN.SummonTitan2, SMN.Gemshine, SMN.PreciousBrilliance, SMN.AstralFlow)]
         SummonerCarbyFeature = 2704,
 
         [OrderedEnum]
@@ -1555,7 +1553,7 @@ namespace XIVComboExpandedestPlugin
         // ====================================================================================
         #region VIPER
 
-        // last used enum: 4116
+        // last used enum: 4117
 
         [OrderedEnum]
         [CustomComboInfo("Fanged Tails", "Your last-used action becomes Serpent's Tail when it is active.\nIn Reawakening, this applies to *all* your combo actions (because it's pretty hard to track your combo step there).", VPR.JobID, VPR.SteelFangs, VPR.ReavingFangs, VPR.SteelMaw, VPR.ReavingMaw, VPR.HuntersCoil, VPR.SwiftskinsCoil, VPR.HuntersDen, VPR.SwiftskinsDen)]
@@ -1569,6 +1567,11 @@ namespace XIVComboExpandedestPlugin
         [SecretCustomCombo]
         [CustomComboInfo("Striking Fangs", "The last action of your combo will become whatever usable combo ender is currently empowered.", VPR.JobID, VPR.SteelFangs, VPR.ReavingFangs, VPR.SteelMaw, VPR.ReavingMaw)]
         ViperStrikingFangsFeature = 4116,
+
+        [OrderedEnum]
+        [SecretCustomCombo]
+        [CustomComboInfo("Optimal Sting", "The middle action of your combo will become the action that will refresh your lowest buff", VPR.JobID, VPR.SteelFangs, VPR.ReavingFangs, VPR.SteelMaw, VPR.ReavingMaw)]
+        ViperOptimalSting = 4118,
 
         [OrderedEnum]
         [CustomComboInfo("Coiling Dens", "Replace your left/right combos with each Coil/Den action while they are available.", VPR.JobID, VPR.SteelFangs, VPR.ReavingFangs, VPR.SteelMaw, VPR.ReavingMaw)]
@@ -1626,6 +1629,10 @@ namespace XIVComboExpandedestPlugin
         [SecretCustomCombo]
         [CustomComboInfo("Reawakened Fangs", "Steel Fangs/Maw will become your entire Reawakening combo while it is available.", VPR.JobID, VPR.SteelFangs, VPR.SteelMaw)]
         ViperReawakenedFangsFeature = 4113,
+
+        [OrderedEnum]
+        [CustomComboInfo("Viper Easy Combo", "Steel Fangs/Maw will walk through the main gcd optimally.", VPR.JobID, VPR.SteelFangs, VPR.SteelMaw)]
+        ViperEasyCombo = 4117,
 
         #endregion
         // ====================================================================================

@@ -150,6 +150,7 @@ namespace XIVComboExpandedestPlugin.Combos
                     return actionID;
                 return OriginalHook(PLD.Atonement);
             }
+
             return actionID;
         }
     }
@@ -230,8 +231,10 @@ namespace XIVComboExpandedestPlugin.Combos
                 {
                     if (CanUseAction(PLD.ShieldLob) && !InMeleeRange()
                         && !(IsEnabled(CustomComboPreset.PaladinRoyalAuthorityNotBurstStrikeFeature) && HasEffect(PLD.Buffs.DivineMight) && LocalPlayer?.CurrentMp >= 1000 && lastComboMove == PLD.RiotBlade))
+                    {
                         return IsEnabled(CustomComboPreset.PaladinShieldLobToNotBurstStrikeFeature) && LocalPlayer?.CurrentMp >= 1000 && CanUseAction(PLD.NotBurstStrike)
                             && (HasEffect(PLD.Buffs.DivineMight) || (IsEnabled(CustomComboPreset.PaladinShieldLobToNotBurstStrikeOption) && !IsMoving())) ? PLD.NotBurstStrike : PLD.ShieldLob;
+                    }
                 }
 
                 if (comboTime > 0)

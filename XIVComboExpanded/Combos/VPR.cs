@@ -65,6 +65,10 @@ namespace XIVComboExpandedestPlugin.Combos
                 FellskinsVenom = 3660,
                 PoisedTwinfang = 3665,
                 PoisedTwinblood = 3666,
+                HuntersInstinct = 3668, // Double check, might also be 4120
+                Swiftscaled = 3669,     // Might also be 4121
+                Reawakened = 3670,
+                ReadyToReawaken = 3671,
                 HonedSteel = 3672,
                 HonedReavers = 3772;
         }
@@ -78,7 +82,31 @@ namespace XIVComboExpandedestPlugin.Combos
         public static class Levels
         {
             public const byte
-                Placeholder = 0;
+                SteelFangs = 1,
+                HuntersSting = 5,
+                ReavingFangs = 10,
+                WrithingSnap = 15,
+                SwiftskinsSting = 20,
+                SteelMaw = 25,
+                Single3rdCombo = 30, // Includes Flanksting, Flanksbane, Hindsting, and Hindsbane
+                ReavingMaw = 35,
+                Slither = 40,
+                HuntersBite = 40,
+                SwiftskinsBite = 45,
+                AoE3rdCombo = 50,    // Jagged Maw and Bloodied Maw
+                DeathRattle = 55,
+                LastLash = 60,
+                Vicewinder = 65,     // Also includes Hunter's Coil and Swiftskin's Coil
+                VicePit = 70,        // Also includes Hunter's Den and Swiftskin's Den
+                TwinsSingle = 75,    // Twinfang Bite and Twinblood Bite
+                TwinsAoE = 80,       // Twinfang Thresh and Twinblood Thresh
+                UncoiledFury = 82,
+                SerpentsIre = 86,
+                EnhancedRattle = 88, // Third stack of Rattling Coil can be accumulated
+                Reawaken = 90,       // Also includes First Generation through Fourth Generation
+                UncoiledTwins = 92,  // Uncoiled Twinfang and Uncoiled Twinblood
+                Ouroboros = 96,      // Also includes a 5th Anguine Tribute stack from Reawaken
+                Legacies = 100;      // First through Fourth Legacy
         }
     }
 
@@ -198,7 +226,6 @@ namespace XIVComboExpandedestPlugin.Combos
 
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
-
             var gauge = GetJobGauge<VPRGauge>();
             var maxTribute = CanUseAction(VPR.Ouroboros) ? 5 : 4;
             var tribute = (int)gauge.AnguineTribute;
@@ -226,28 +253,34 @@ namespace XIVComboExpandedestPlugin.Combos
 
     internal class ViperBloodFangFeature : CustomCombo
     {
+        private readonly ushort[] fangBuffs = { VPR.Buffs.PoisedTwinfang, VPR.Buffs.HuntersVenom, VPR.Buffs.FellhuntersVenom };
+
+        private readonly uint[] aoeMoves = { VPR.SteelMaw, VPR.ReavingMaw, VPR.HuntersDen, VPR.SwiftskinsDen };
+
+        private readonly uint[] singleTargetMoves = { VPR.SteelFangs, VPR.ReavingFangs, VPR.HuntersCoil, VPR.SwiftskinsCoil };
+
+        private readonly uint[] fangMoves = { VPR.SteelFangs, VPR.SteelMaw, VPR.HuntersCoil, VPR.HuntersDen };
+
         protected override CustomComboPreset Preset => CustomComboPreset.ViperBloodFangFeature;
 
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
             if (CanUseAction(OriginalHook(VPR.Twinfang)))
             {
-                if (OriginalHook(VPR.Twinfang) == VPR.TwinfangBite && new[] { VPR.SteelMaw, VPR.ReavingMaw, VPR.HuntersDen, VPR.SwiftskinsDen }.Contains(actionID))
+                if (OriginalHook(VPR.Twinfang) == VPR.TwinfangBite && this.aoeMoves.Contains(actionID))
                     return actionID;
-                if (OriginalHook(VPR.Twinfang) == VPR.TwinfangThresh && new[] { VPR.SteelFangs, VPR.ReavingFangs, VPR.HuntersCoil, VPR.SwiftskinsCoil }.Contains(actionID))
+                if (OriginalHook(VPR.Twinfang) == VPR.TwinfangThresh && this.singleTargetMoves.Contains(actionID))
                     return actionID;
 
                 if (IsEnabled(CustomComboPreset.ViperTwistedTwinsFeature))
                 {
-                    var fangBuffs = new[] { VPR.Buffs.PoisedTwinfang, VPR.Buffs.HuntersVenom, VPR.Buffs.FellhuntersVenom };
-
-                    if (fangBuffs.Any(x => HasEffect(x)))
+                    if (this.fangBuffs.Any(HasEffect))
                         return OriginalHook(VPR.Twinfang);
                     else
                         return OriginalHook(VPR.Twinblood);
                 }
 
-                var isFang = new[] { VPR.SteelFangs, VPR.SteelMaw, VPR.HuntersCoil, VPR.HuntersDen }.Contains(actionID);
+                var isFang = this.fangMoves.Contains(actionID);
 
                 if (isFang)
                     return OriginalHook(VPR.Twinfang);
@@ -328,12 +361,16 @@ namespace XIVComboExpandedestPlugin.Combos
             bool denSwap = IsEnabled(CustomComboPreset.ViperCoilFeatureDenSwapOption);
 
             if (actionID == VPR.SteelFangs || actionID == VPR.ReavingFangs)
+            {
                 if (CanUseAction(VPR.HuntersCoil) || CanUseAction(VPR.SwiftskinsCoil))
                     return (actionID == VPR.SteelFangs && !swap) || (actionID == VPR.ReavingFangs && swap) ? VPR.HuntersCoil : VPR.SwiftskinsCoil;
+            }
 
             if (actionID == VPR.SteelMaw || actionID == VPR.ReavingMaw)
+            {
                 if (CanUseAction(VPR.HuntersDen) || CanUseAction(VPR.SwiftskinsDen))
                     return (actionID == VPR.SteelMaw && !denSwap) || (actionID == VPR.ReavingMaw && denSwap) ? VPR.HuntersDen : VPR.SwiftskinsDen;
+            }
 
             return actionID;
         }
@@ -354,6 +391,7 @@ namespace XIVComboExpandedestPlugin.Combos
                     if (HasEffect(VPR.Buffs.HonedSteel))
                         return VPR.SteelFangs;
                 }
+
                 if (actionID == VPR.SteelMaw || actionID == VPR.ReavingMaw)
                 {
                     if (HasEffect(VPR.Buffs.HonedReavers))
@@ -369,11 +407,13 @@ namespace XIVComboExpandedestPlugin.Combos
 
     internal class ViperStrikingFangsFeature : CustomCombo
     {
+        private readonly uint[] midCombos = { VPR.HuntersSting, VPR.SwiftskinsSting, VPR.HuntersBite, VPR.SwiftskinsBite };
+
         protected override CustomComboPreset Preset => CustomComboPreset.ViperStrikingFangsFeature;
 
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
-            if (new[] { VPR.HuntersSting, VPR.SwiftskinsSting, VPR.HuntersBite, VPR.SwiftskinsBite }.Contains(lastComboMove) && GetJobGauge<VPRGauge>().AnguineTribute == 0)
+            if (this.midCombos.Contains(lastComboMove) && GetJobGauge<VPRGauge>().AnguineTribute == 0)
             {
                 if (actionID == VPR.SteelFangs || actionID == VPR.ReavingFangs)
                 {
@@ -394,6 +434,36 @@ namespace XIVComboExpandedestPlugin.Combos
                     if (HasEffect(VPR.Buffs.GrimskinsVenom))
                         return VPR.BloodiedMaw;
                 }
+            }
+
+            return actionID;
+        }
+    }
+
+    internal class ViperOptimalSting : CustomCombo
+    {
+        private readonly uint[] singleTargetStarters = { VPR.SteelFangs, VPR.ReavingFangs };
+
+        private readonly uint[] aoeStarters = { VPR.SteelMaw, VPR.ReavingMaw };
+
+        protected override CustomComboPreset Preset => CustomComboPreset.ViperOptimalSting;
+
+        protected override uint Invoke(uint actionID, uint lastComboActionID, float comboTime, byte level)
+        {
+            if (actionID == VPR.SteelFangs && this.singleTargetStarters.Contains(lastComboActionID))
+            {
+                if (TimeLeftForBuffOrDebuff(VPR.Buffs.Swiftscaled) <= TimeLeftForBuffOrDebuff(VPR.Buffs.HuntersInstinct))
+                    return OriginalHook(VPR.ReavingFangs);
+
+                return OriginalHook(VPR.SteelFangs);
+            }
+
+            if (actionID == VPR.SteelMaw && this.aoeStarters.Contains(lastComboActionID))
+            {
+                if (TimeLeftForBuffOrDebuff(VPR.Buffs.Swiftscaled) <= TimeLeftForBuffOrDebuff(VPR.Buffs.HuntersInstinct))
+                    return OriginalHook(VPR.ReavingMaw);
+
+                return OriginalHook(VPR.SteelMaw);
             }
 
             return actionID;

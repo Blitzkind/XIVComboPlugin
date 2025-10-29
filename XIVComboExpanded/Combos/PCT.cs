@@ -98,9 +98,8 @@ namespace XIVComboExpandedestPlugin.Combos
 
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
-            if (actionID == PCT.HolyInWhite)
-                if (HasEffect(PCT.Buffs.MonochromeTones))
-                    return PCT.CometInBlack;
+            if (actionID == PCT.HolyInWhite && HasEffect(PCT.Buffs.MonochromeTones))
+                return PCT.CometInBlack;
 
             return actionID;
         }
@@ -112,9 +111,8 @@ namespace XIVComboExpandedestPlugin.Combos
 
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
-            if (actionID == PCT.CreatureMotif)
-                if (OriginalHook(PCT.LivingMuse) != PCT.LivingMuse)
-                    return OriginalHook(PCT.LivingMuse);
+            if (actionID == PCT.CreatureMotif && OriginalHook(PCT.LivingMuse) != PCT.LivingMuse)
+                return OriginalHook(PCT.LivingMuse);
 
             if (actionID == PCT.WeaponMotif)
             {
@@ -155,9 +153,8 @@ namespace XIVComboExpandedestPlugin.Combos
 
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
-            if (actionID == PCT.SubtractivePalette)
-                if (HasEffect(PCT.Buffs.MonochromeTones))
-                    return PCT.CometInBlack;
+            if (actionID == PCT.SubtractivePalette && HasEffect(PCT.Buffs.MonochromeTones))
+                return PCT.CometInBlack;
 
             return actionID;
         }

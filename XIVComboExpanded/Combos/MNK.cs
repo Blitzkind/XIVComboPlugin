@@ -251,9 +251,10 @@ namespace XIVComboExpandedestPlugin.Combos
             if (actionID == MNK.FormShift && HasEffect(MNK.Buffs.PerfectBalance))
             {
                 var gauge = GetJobGauge<MNKGauge>();
-                if (IsEnabled(CustomComboPreset.MonkTwinRaptorsFeature))
-                    if (gauge.RaptorFury > 0)
-                        return OriginalHook(MNK.TrueStrike);
+
+                if (IsEnabled(CustomComboPreset.MonkTwinRaptorsFeature) && gauge.RaptorFury > 0)
+                    return OriginalHook(MNK.TrueStrike);
+
                 return MNK.TwinSnakes;
             }
 
@@ -270,9 +271,9 @@ namespace XIVComboExpandedestPlugin.Combos
             if (actionID == MNK.PerfectBalance && HasEffect(MNK.Buffs.PerfectBalance))
             {
                 var gauge = GetJobGauge<MNKGauge>();
-                if (IsEnabled(CustomComboPreset.MonkDemolishingPounceFeature))
-                    if (gauge.CoeurlFury > 0)
-                        return OriginalHook(MNK.SnapPunch);
+                if (IsEnabled(CustomComboPreset.MonkDemolishingPounceFeature) && gauge.CoeurlFury > 0)
+                    return OriginalHook(MNK.SnapPunch);
+
                 return MNK.Demolish;
             }
 
@@ -390,9 +391,12 @@ namespace XIVComboExpandedestPlugin.Combos
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
             var gauge = GetJobGauge<MNKGauge>();
-            if (!IsEnabled(CustomComboPreset.MonkPerfectBalanceFuryOption) || (HasEffect(MNK.Buffs.PerfectBalance) || HasEffect(MNK.Buffs.FormlessFist)))
+            if (!IsEnabled(CustomComboPreset.MonkPerfectBalanceFuryOption) || HasEffect(MNK.Buffs.PerfectBalance) || HasEffect(MNK.Buffs.FormlessFist))
+            {
                 if (gauge.RaptorFury > 0 || level < MNK.Levels.TwinSnakes)
                     return OriginalHook(MNK.TrueStrike);
+            }
+
             return actionID;
         }
     }
@@ -404,9 +408,12 @@ namespace XIVComboExpandedestPlugin.Combos
         protected override uint Invoke(uint actionID, uint lastComboMove, float comboTime, byte level)
         {
             var gauge = GetJobGauge<MNKGauge>();
-            if (!IsEnabled(CustomComboPreset.MonkPerfectBalanceFuryOption) || (HasEffect(MNK.Buffs.PerfectBalance) || HasEffect(MNK.Buffs.FormlessFist)))
+            if (!IsEnabled(CustomComboPreset.MonkPerfectBalanceFuryOption) || HasEffect(MNK.Buffs.PerfectBalance) || HasEffect(MNK.Buffs.FormlessFist))
+            {
                 if (gauge.CoeurlFury > 0 || level < MNK.Levels.Demolish)
                     return OriginalHook(MNK.SnapPunch);
+            }
+
             return actionID;
         }
     }

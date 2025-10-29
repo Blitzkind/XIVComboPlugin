@@ -2,14 +2,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using System.Runtime.CompilerServices;
+
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.JobGauge.Types;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.ClientState.Statuses;
 using Dalamud.Utility;
-using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using XIVComboExpandedestPlugin.Attributes;
 
 namespace XIVComboExpandedestPlugin.Combos
@@ -29,6 +28,10 @@ namespace XIVComboExpandedestPlugin.Combos
         protected CustomCombo()
         {
             var presetInfo = this.Preset.GetAttribute<CustomComboInfoAttribute>();
+
+            if (presetInfo is null)
+                throw new ArgumentNullException(nameof(presetInfo));
+
             this.JobID = presetInfo.JobID;
             this.ClassID = this.JobID switch
             {
@@ -261,7 +264,7 @@ namespace XIVComboExpandedestPlugin.Combos
         /// </summary>
         /// <param name="effectID">Status effect ID.</param>
         /// <returns>Status object or null.</returns>
-        protected static Status? FindEffect(ushort effectID) => FindEffect(effectID, LocalPlayer, (uint)LocalPlayer?.GameObjectId);
+        protected static Status? FindEffect(ushort effectID) => FindEffect(effectID, LocalPlayer, (uint?)LocalPlayer?.GameObjectId);
 
         /// <summary>
         /// Find if an effect on the target exists.
@@ -277,7 +280,7 @@ namespace XIVComboExpandedestPlugin.Combos
         /// </summary>
         /// <param name="effectID">Status effect ID.</param>
         /// <returns>Status object or null.</returns>
-        protected static Status? FindTargetEffect(ushort effectID) => FindEffect(effectID, CurrentTarget, (uint)LocalPlayer?.GameObjectId);
+        protected static Status? FindTargetEffect(ushort effectID) => FindEffect(effectID, CurrentTarget, (uint?)LocalPlayer?.GameObjectId);
 
         /// <summary>
         /// Find if an effect on the player exists.
@@ -419,6 +422,16 @@ namespace XIVComboExpandedestPlugin.Combos
                 gauge = JobGaugeCache[typeof(T)] = Service.JobGauges.Get<T>();
 
             return (T)gauge;
+        }
+
+        protected static float TimeLeftForBuffOrDebuff(ushort effectId)
+        {
+            var effect = FindEffect(effectId);
+
+            if (effect is null)
+                return 0f;
+
+            return effect.RemainingTime;
         }
     }
 }

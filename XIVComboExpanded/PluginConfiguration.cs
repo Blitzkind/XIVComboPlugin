@@ -77,6 +77,14 @@ namespace XIVComboExpandedestPlugin
         public double LucidCooldownOffset { get; set; } = 0;
 
         /// <summary>
+        /// Gets a cached list of secret combos.
+        /// </summary>
+        [JsonIgnore]
+        public HashSet<CustomComboPreset> SecretCombos { get; } = Enum.GetValues<CustomComboPreset>()
+            .Where(preset => preset.GetAttribute<SecretCustomComboAttribute>() != default)
+            .ToHashSet();
+
+        /// <summary>
         /// Save the configuration to disk.
         /// </summary>
         public void Save()
@@ -89,14 +97,6 @@ namespace XIVComboExpandedestPlugin
         /// <returns>The boolean representation.</returns>
         public bool IsEnabled(CustomComboPreset preset)
             => this.EnabledActions.Contains(preset) && (this.EnableSecretCombos || !this.IsSecret(preset));
-
-        /// <summary>
-        /// Gets a cached list of secret combos.
-        /// </summary>
-        [JsonIgnore]
-        public HashSet<CustomComboPreset> SecretCombos { get; } = Enum.GetValues<CustomComboPreset>()
-            .Where(preset => preset.GetAttribute<SecretCustomComboAttribute>() != default)
-            .ToHashSet();
 
         /// <summary>
         /// Gets a value indicating whether a preset is secret.

@@ -326,6 +326,7 @@ namespace XIVComboExpandedestPlugin.Combos
                 if (level >= DNC.Levels.Fountainfall && (HasEffect(DNC.Buffs.FlourishingFlow) || HasEffect(DNC.Buffs.SilkenFlow)))
                     return DNC.Fountainfall;
             }
+
             return actionID;
         }
     }
@@ -339,12 +340,16 @@ namespace XIVComboExpandedestPlugin.Combos
             if (OriginalHook(actionID) != actionID)
                 return actionID;
             if (actionID == DNC.Cascade)
+            {
                 if (level >= DNC.Levels.ReverseCascade && (HasEffect(DNC.Buffs.FlourishingSymmetry) || HasEffect(DNC.Buffs.SilkenSymmetry)))
                     return DNC.ReverseCascade;
+            }
 
             if (actionID == DNC.Fountain)
+            {
                 if (level >= DNC.Levels.Fountainfall && (HasEffect(DNC.Buffs.FlourishingFlow) || HasEffect(DNC.Buffs.SilkenFlow)))
                     return DNC.Fountainfall;
+            }
 
             return actionID;
         }
@@ -411,12 +416,16 @@ namespace XIVComboExpandedestPlugin.Combos
             if (OriginalHook(actionID) != actionID)
                 return actionID;
             if (actionID == DNC.Windmill)
+            {
                 if (level >= DNC.Levels.RisingWindmill && (HasEffect(DNC.Buffs.FlourishingSymmetry) || HasEffect(DNC.Buffs.SilkenSymmetry)))
                     return DNC.RisingWindmill;
+            }
 
             if (actionID == DNC.Bladeshower)
+            {
                 if (level >= DNC.Levels.Bloodshower && (HasEffect(DNC.Buffs.FlourishingFlow) || HasEffect(DNC.Buffs.SilkenFlow)))
                     return DNC.Bloodshower;
+            }
 
             return actionID;
         }

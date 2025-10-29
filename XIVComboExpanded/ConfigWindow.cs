@@ -8,7 +8,6 @@ using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Windowing;
 using Dalamud.Utility;
-
 using XIVComboExpandedestPlugin.Attributes;
 
 namespace XIVComboExpandedestPlugin
@@ -29,18 +28,7 @@ namespace XIVComboExpandedestPlugin
         {
             this.RespectCloseHotkey = true;
 
-            this.groupedPresets = Enum
-                .GetValues<CustomComboPreset>()
-                .Select(preset => (
-                    PresetInfo: (preset, Info: preset.GetAttribute<CustomComboInfoAttribute>()),
-                    Ordering: preset.GetAttribute<OrderedEnumAttribute>()))
-                .Where(tpl => tpl.PresetInfo.Info != null && tpl.Ordering != null)
-                .OrderBy(tpl => tpl.PresetInfo.Info.JobName)
-                .ThenBy(tpl => tpl.Ordering.Order)
-                .GroupBy(tpl => tpl.PresetInfo.Info.JobName)
-                .ToDictionary(
-                    tpl => tpl.Key,
-                    tpl => tpl.Select(tpl => tpl.PresetInfo).ToList());
+            this.groupedPresets = this.ParsePresets();
 
             this.SizeCondition = ImGuiCond.FirstUseEver;
             this.Size = new Vector2(740, 490);
@@ -75,10 +63,9 @@ namespace XIVComboExpandedestPlugin
 
             float offset = (float)Service.Configuration.MeleeOffset;
 
-            var inputChangedeth = false;
-            inputChangedeth |= ImGui.InputFloat("Melee Distance Offset", ref offset);
+            var inputChanged = ImGui.InputFloat("Melee Distance Offset", ref offset);
 
-            if (inputChangedeth)
+            if (inputChanged)
             {
                 Service.Configuration.MeleeOffset = (double)offset;
                 Service.Configuration.Save();
@@ -95,177 +82,222 @@ namespace XIVComboExpandedestPlugin
 
             ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2(0, 5));
 
-            var i = 1;
-
-            foreach (var jobName in this.groupedPresets.Keys)
-            {
-                if (ImGui.CollapsingHeader(jobName))
-                {
-                    foreach (var (preset, info) in this.groupedPresets[jobName])
-                    {
-                        var enabled = Service.Configuration.IsEnabled(preset);
-                        var secret = Service.Configuration.IsSecret(preset);
-                        var conflicts = Service.Configuration.GetConflicts(preset);
-                        var parent = Service.Configuration.GetParent(preset);
-
-                        if (secret && !showSecrets)
-                            continue;
-
-                        if (parent != null)
-                        {
-                            if (!Service.Configuration.EnabledActions.Contains(parent.Value))
-                            {
-                                if (Service.Configuration.EnabledActions.Contains(preset)) Service.Configuration.EnabledActions.Remove(preset);
-                                if (hideChildren) continue;
-                            }
-
-                            ImGui.Indent();
-                        }
-
-                        if (parent?.GetAttribute<ParentComboAttribute>() != null)
-                            ImGui.Indent();
-
-                        ImGui.PushItemWidth(200);
-
-                        if (ImGui.Checkbox(info.FancyName, ref enabled))
-                        {
-                            if (enabled)
-                            {
-                                Service.Configuration.EnabledActions.Add(preset);
-                                foreach (var conflict in conflicts)
-                                {
-                                    Service.Configuration.EnabledActions.Remove(conflict);
-                                }
-                            }
-                            else
-                            {
-                                Service.Configuration.EnabledActions.Remove(preset);
-                            }
-
-                            Service.IconReplacer.UpdateEnabledActionIDs();
-                            Service.Configuration.Save();
-                        }
-
-                        if (secret)
-                        {
-                            ImGui.SameLine();
-                            ImGui.Text("  ");
-                            ImGui.SameLine();
-                            ImGui.PushFont(UiBuilder.IconFont);
-                            ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.HealerGreen);
-                            ImGui.Text(FontAwesomeIcon.Star.ToIconString());
-                            ImGui.PopStyleColor();
-                            ImGui.PopFont();
-
-                            if (ImGui.IsItemHovered())
-                            {
-                                ImGui.BeginTooltip();
-                                ImGui.TextUnformatted("Secret");
-                                ImGui.EndTooltip();
-                            }
-                        }
-
-                        ImGui.PopItemWidth();
-
-                        var description = $"#{i}: {info.Description}";
-
-                        ImGui.TextWrapped(description);
-                        ImGui.Spacing();
-
-                        if (conflicts.Length > 0)
-                        {
-                            var conflictText = conflicts.Select(preset =>
-                            {
-                                var info = preset.GetAttribute<CustomComboInfoAttribute>();
-                                return $"\n - {info.FancyName}";
-                            }).Aggregate((t1, t2) => $"{t1}{t2}");
-
-                            ImGui.TextColored(this.shadedColor, $"Conflicts with: {conflictText}");
-                            ImGui.Spacing();
-                        }
-
-                        if (preset == CustomComboPreset.DancerDanceComboCompatibility && enabled)
-                        {
-                            var actions = Service.Configuration.DancerDanceCompatActionIDs.Cast<int>().ToArray();
-
-                            ImGui.Indent();
-                            var inputChanged = false;
-                            inputChanged |= ImGui.InputInt("Emboite (Red) ActionID", ref actions[0], 0);
-                            inputChanged |= ImGui.InputInt("Entrechat (Blue) ActionID", ref actions[1], 0);
-                            inputChanged |= ImGui.InputInt("Jete (Green) ActionID", ref actions[2], 0);
-                            inputChanged |= ImGui.InputInt("Pirouette (Yellow) ActionID", ref actions[3], 0);
-                            ImGui.Unindent();
-
-                            if (inputChanged)
-                            {
-                                Service.Configuration.DancerDanceCompatActionIDs = actions.Cast<uint>().ToArray();
-                                Service.IconReplacer.UpdateEnabledActionIDs();
-                                Service.Configuration.Save();
-                            }
-
-                            ImGui.Spacing();
-                        }
-
-                        if (preset == CustomComboPreset.ReaperRegressFeature && enabled)
-                        {
-                            var delay = Service.Configuration.RegressDelay;
-
-                            ImGui.Indent();
-                            var inputChanged = false;
-                            inputChanged |= ImGui.InputFloat("Regress Delay", ref delay);
-                            ImGui.Unindent();
-
-                            if (inputChanged)
-                            {
-                                Service.Configuration.RegressDelay = delay;
-                                Service.Configuration.Save();
-                            }
-
-                            ImGui.Spacing();
-                        }
-
-                        if (new[] { CustomComboPreset.AstrologianLucidReminderFeature, CustomComboPreset.RedMageLucidReminderFeature, CustomComboPreset.SageLucidReminderFeature,
-                                    CustomComboPreset.ScholarLucidReminderFeature, CustomComboPreset.SummonerLucidReminderFeature, CustomComboPreset.WhiteMageLucidReminderFeature, }.Contains(preset) && enabled)
-                        {
-                            int lucidThreshold = (int)Service.Configuration.LucidMPThreshold;
-                            var lucidOffset = (float)Service.Configuration.LucidCooldownOffset;
-
-                            ImGui.Indent();
-                            var inputChanged = false;
-                            inputChanged |= ImGui.InputInt("MP Threshold", ref lucidThreshold, 0);
-                            inputChanged |= ImGui.InputFloat("Cooldown Remaining Offset", ref lucidOffset);
-                            ImGui.Unindent();
-
-                            if (inputChanged)
-                            {
-                                lucidThreshold = Math.Clamp(lucidThreshold, 0, 10000);
-                                lucidOffset = Math.Clamp(lucidOffset, 0, 100);
-                                Service.Configuration.LucidMPThreshold = (uint)lucidThreshold;
-                                Service.Configuration.LucidCooldownOffset = (double)lucidOffset;
-                                Service.Configuration.Save();
-                            }
-
-                            ImGui.Spacing();
-                        }
-
-                        if (parent != null)
-                            ImGui.Unindent();
-
-                        if (parent?.GetAttribute<ParentComboAttribute>() != null)
-                            ImGui.Unindent();
-
-                        i++;
-                    }
-                }
-                else
-                {
-                    i += this.groupedPresets[jobName].Count;
-                }
-            }
+            this.DrawPresets(hideChildren, showSecrets);
 
             ImGui.PopStyleVar();
 
             ImGui.EndChild();
+        }
+
+        // Replaced the linq with this as it's 1) easier to follow and 2) allows me to handle the null reference errors better
+        // As the compiler now knows NONE OF THIS can be null
+        private Dictionary<string, List<(CustomComboPreset Preset, CustomComboInfoAttribute Info)>> ParsePresets()
+        {
+            var presets = new Dictionary<string, List<(CustomComboPreset Preset, CustomComboInfoAttribute Info)>>();
+
+            foreach (var preset in Enum.GetValues<CustomComboPreset>())
+            {
+                var info = preset.GetAttribute<CustomComboInfoAttribute>();
+
+                if (info is null)
+                    continue;
+
+                if (!presets.TryGetValue(info.JobName, out var jobPresets))
+                {
+                    jobPresets = new List<(CustomComboPreset Preset, CustomComboInfoAttribute Info)>();
+                    presets.Add(info.JobName, jobPresets);
+                }
+
+                jobPresets.Add((preset, info));
+            }
+
+            foreach (var preset in presets.Values)
+            {
+                preset.Sort((a, b) =>
+                {
+                    var orderA = a.Preset.GetAttribute<OrderedEnumAttribute>()?.Order ?? 0;
+                    var orderB = b.Preset.GetAttribute<OrderedEnumAttribute>()?.Order ?? 0;
+
+                    return orderA.CompareTo(orderB);
+                });
+            }
+
+            return presets;
+        }
+
+        private void DrawPresets(bool hideChildren, bool showSecrets)
+        {
+            var i = 1;
+
+            foreach (var jobName in this.groupedPresets.Keys)
+            {
+                if (!ImGui.CollapsingHeader(jobName))
+                {
+                    i += this.groupedPresets[jobName].Count;
+                    continue;
+                }
+
+                foreach (var (preset, info) in this.groupedPresets[jobName])
+                {
+                    var enabled = Service.Configuration.IsEnabled(preset);
+                    var secret = Service.Configuration.IsSecret(preset);
+                    var conflicts = Service.Configuration.GetConflicts(preset);
+                    var parent = Service.Configuration.GetParent(preset);
+
+                    if (secret && !showSecrets)
+                        continue;
+
+                    if (parent != null)
+                    {
+                        if (!Service.Configuration.EnabledActions.Contains(parent.Value))
+                        {
+                            if (Service.Configuration.EnabledActions.Contains(preset)) Service.Configuration.EnabledActions.Remove(preset);
+                            if (hideChildren) continue;
+                        }
+
+                        ImGui.Indent();
+                    }
+
+                    if (parent?.GetAttribute<ParentComboAttribute>() != null)
+                        ImGui.Indent();
+
+                    ImGui.PushItemWidth(200);
+
+                    if (ImGui.Checkbox(info.FancyName, ref enabled))
+                    {
+                        if (enabled)
+                        {
+                            Service.Configuration.EnabledActions.Add(preset);
+                            foreach (var conflict in conflicts)
+                            {
+                                Service.Configuration.EnabledActions.Remove(conflict);
+                            }
+                        }
+                        else
+                        {
+                            Service.Configuration.EnabledActions.Remove(preset);
+                        }
+
+                        Service.IconReplacer.UpdateEnabledActionIDs();
+                        Service.Configuration.Save();
+                    }
+
+                    if (secret)
+                    {
+                        ImGui.SameLine();
+                        ImGui.Text("  ");
+                        ImGui.SameLine();
+                        ImGui.PushFont(UiBuilder.IconFont);
+                        ImGui.PushStyleColor(ImGuiCol.Text, ImGuiColors.HealerGreen);
+                        ImGui.Text(FontAwesomeIcon.Star.ToIconString());
+                        ImGui.PopStyleColor();
+                        ImGui.PopFont();
+
+                        if (ImGui.IsItemHovered())
+                        {
+                            ImGui.BeginTooltip();
+                            ImGui.TextUnformatted("Secret");
+                            ImGui.EndTooltip();
+                        }
+                    }
+
+                    ImGui.PopItemWidth();
+
+                    var description = $"#{i}: {info.Description}";
+
+                    ImGui.TextWrapped(description);
+                    ImGui.Spacing();
+
+                    if (conflicts.Length > 0)
+                    {
+                        var conflictText = conflicts.Select(preset =>
+                        {
+                            var info = preset.GetAttribute<CustomComboInfoAttribute>();
+                            return $"\n - {info?.FancyName}";
+                        }).Aggregate((t1, t2) => $"{t1}{t2}");
+
+                        ImGui.TextColored(this.shadedColor, $"Conflicts with: {conflictText}");
+                        ImGui.Spacing();
+                    }
+
+                    if (preset == CustomComboPreset.DancerDanceComboCompatibility && enabled)
+                    {
+                        // changed to select to avoid incompatible cast warning.
+                        var actions = Service.Configuration.DancerDanceCompatActionIDs.Select(d => (int)d).ToArray();
+
+                        ImGui.Indent();
+                        var inputChanged = false;
+                        inputChanged |= ImGui.InputInt("Emboite (Red) ActionID", ref actions[0], 0);
+                        inputChanged |= ImGui.InputInt("Entrechat (Blue) ActionID", ref actions[1], 0);
+                        inputChanged |= ImGui.InputInt("Jete (Green) ActionID", ref actions[2], 0);
+                        inputChanged |= ImGui.InputInt("Pirouette (Yellow) ActionID", ref actions[3], 0);
+                        ImGui.Unindent();
+
+                        if (inputChanged)
+                        {
+                            // changed to select to avoid incompatible cast warning.
+                            Service.Configuration.DancerDanceCompatActionIDs = actions.Select(a => (uint)a).ToArray();
+                            Service.IconReplacer.UpdateEnabledActionIDs();
+                            Service.Configuration.Save();
+                        }
+
+                        ImGui.Spacing();
+                    }
+
+                    if (preset == CustomComboPreset.ReaperRegressFeature && enabled)
+                    {
+                        var delay = Service.Configuration.RegressDelay;
+
+                        ImGui.Indent();
+                        var inputChanged = false;
+                        inputChanged |= ImGui.InputFloat("Regress Delay", ref delay);
+                        ImGui.Unindent();
+
+                        if (inputChanged)
+                        {
+                            Service.Configuration.RegressDelay = delay;
+                            Service.Configuration.Save();
+                        }
+
+                        ImGui.Spacing();
+                    }
+
+                    if (new[]
+                    {
+                            CustomComboPreset.AstrologianLucidReminderFeature, CustomComboPreset.RedMageLucidReminderFeature, CustomComboPreset.SageLucidReminderFeature,
+                            CustomComboPreset.ScholarLucidReminderFeature, CustomComboPreset.SummonerLucidReminderFeature, CustomComboPreset.WhiteMageLucidReminderFeature,
+                    }.Contains(preset) && enabled)
+                    {
+                        int lucidThreshold = (int)Service.Configuration.LucidMPThreshold;
+                        var lucidOffset = (float)Service.Configuration.LucidCooldownOffset;
+
+                        ImGui.Indent();
+                        var inputChanged = false;
+                        inputChanged |= ImGui.InputInt("MP Threshold", ref lucidThreshold, 0);
+                        inputChanged |= ImGui.InputFloat("Cooldown Remaining Offset", ref lucidOffset);
+                        ImGui.Unindent();
+
+                        if (inputChanged)
+                        {
+                            lucidThreshold = Math.Clamp(lucidThreshold, 0, 10000);
+                            lucidOffset = Math.Clamp(lucidOffset, 0, 100);
+                            Service.Configuration.LucidMPThreshold = (uint)lucidThreshold;
+                            Service.Configuration.LucidCooldownOffset = (double)lucidOffset;
+                            Service.Configuration.Save();
+                        }
+
+                        ImGui.Spacing();
+                    }
+
+                    if (parent != null)
+                        ImGui.Unindent();
+
+                    if (parent?.GetAttribute<ParentComboAttribute>() != null)
+                        ImGui.Unindent();
+
+                    i++;
+                }
+            }
         }
     }
 }
